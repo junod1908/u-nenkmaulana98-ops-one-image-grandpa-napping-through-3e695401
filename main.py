@@ -1,21 +1,27 @@
-"""Shhh... Surprise! — make.fun one-image entry (grandpa napping).
+"""Birthday ambush, hushed edition.
 
-Copies the bundled illustration (entry.png, 1024x1024) to entry.png
-in the output directory (MAKEFUN_OUTPUT_DIR, default /output).
+The bundled picture is the whole entry; this program simply
+delivers it to the output folder the harness expects.
 """
 
 import os
 import shutil
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+PICTURE = HERE / "entry.png"
+LIMIT = 1_048_576
 
-def main() -> None:
-    src = Path(__file__).resolve().parent / "entry.png"
-    assert src.is_file() and src.stat().st_size <= 1_048_576, src
-    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, out / "entry.png")
+
+def deliver() -> Path:
+    assert PICTURE.is_file(), PICTURE
+    assert PICTURE.stat().st_size <= LIMIT, PICTURE.stat().st_size
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / "entry.png"
+    shutil.copyfile(PICTURE, target)
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    print(deliver())
