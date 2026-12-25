@@ -1,27 +1,27 @@
-"""Birthday ambush, hushed edition.
+"""Quietly hand over the birthday picture.
 
-The bundled picture is the whole entry; this program simply
-delivers it to the output folder the harness expects.
+Grandpa never wakes; the harness still receives entry.png
+in whichever output folder it configured.
 """
 
 import os
 import shutil
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-PICTURE = HERE / "entry.png"
-LIMIT = 1_048_576
+SOURCE = Path(__file__).resolve().parent / "entry.png"
+MAX_BYTES = 1_048_576
 
 
-def deliver() -> Path:
-    assert PICTURE.is_file(), PICTURE
-    assert PICTURE.stat().st_size <= LIMIT, PICTURE.stat().st_size
-    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / "entry.png"
-    shutil.copyfile(PICTURE, target)
-    return target
+def main() -> None:
+    if not SOURCE.is_file():
+        raise FileNotFoundError(SOURCE)
+    if SOURCE.stat().st_size > MAX_BYTES:
+        raise ValueError("entry.png exceeds the size cap")
+    destination = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    destination.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SOURCE, destination / "entry.png")
+    print(destination / "entry.png")
 
 
 if __name__ == "__main__":
-    print(deliver())
+    main()
